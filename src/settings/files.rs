@@ -193,6 +193,8 @@ pub fn lexical(path: &Path) -> PathBuf {
 /// `path` as seen from `base` (both absolute). A path that shares nothing
 /// with `base` but the root, such as an app in /Applications, stays
 /// absolute: `../../../..` up to the root says less than the path itself.
+/// The parts are joined with `/` on every system, Windows included, which
+/// reads it as well: an app's file is committed and read on another.
 pub fn relative(path: &Path, base: &Path) -> PathBuf {
     let path_parts: Vec<Component> = path.components().collect();
     let base_parts: Vec<Component> = base.components().collect();
@@ -207,15 +209,12 @@ pub fn relative(path: &Path, base: &Path) -> PathBuf {
     if !shares_a_folder {
         return path.to_path_buf();
     }
-    let mut out = PathBuf::new();
-    for _ in shared..base_parts.len() {
-        out.push("..");
-    }
+    let mut parts = vec![String::from(".."); base_parts.len() - shared];
     for part in &path_parts[shared..] {
-        out.push(part.as_os_str());
+        parts.push(part.as_os_str().to_string_lossy().into_owned());
     }
-    if out.as_os_str().is_empty() {
-        out.push(".");
+    if parts.is_empty() {
+        return PathBuf::from(".");
     }
-    out
+    PathBuf::from(parts.join("/"))
 }

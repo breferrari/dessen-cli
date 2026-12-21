@@ -1,0 +1,4 @@
+# Text is LF in every checkout: dsn compiles the template in, and a new app
+# gets its files byte for byte.
+* text=auto eol=lf
+*.png binary

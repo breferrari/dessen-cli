@@ -6,6 +6,8 @@ use crate::project::check::linking::{defined, inlines, link_settings};
 use crate::project::check::menu_entry::manifest_file;
 use crate::project::check::toolchain::toolchain;
 
+const SEPARATOR: char = std::path::MAIN_SEPARATOR;
+
 #[test]
 fn reads_defined_symbols() {
     let config = r#"rustflags = ["-C", "link-arg=--defsym=APP_MEM=65536", "-C", "link-arg=--defsym=APP_STACK=0x2000"]"#;
@@ -293,8 +295,8 @@ fn scenario_files_of_one_app_share_its_goldens() {
     assert_eq!(
         said,
         [
-            "Good tests/browse.scenarios: 1 walks, each with its golden",
-            "Good tests/long.scenarios: 1 walks, each with its golden",
+            format!("Good tests{SEPARATOR}browse.scenarios: 1 walks, each with its golden"),
+            format!("Good tests{SEPARATOR}long.scenarios: 1 walks, each with its golden"),
         ]
     );
     let _ = std::fs::remove_dir_all(&folder);

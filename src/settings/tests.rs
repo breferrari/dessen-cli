@@ -1,5 +1,10 @@
 use crate::settings::Settings;
 
+/// A path as dsn keeps it: on Windows, with the drive it stands on.
+fn absolute(path: &str) -> String {
+    std::path::absolute(path).unwrap().display().to_string()
+}
+
 #[test]
 fn sets_and_unsets_keys() {
     let here = std::env::current_dir().unwrap();
@@ -32,7 +37,10 @@ fn keeps_a_boards_firmware_absolute() {
     let missing = settings
         .set_firmware("x3", std::path::Path::new("/no/such/build"))
         .unwrap_err();
-    assert_eq!(missing.to_string(), "/no/such/build does not exist");
+    assert_eq!(
+        missing.to_string(),
+        format!("{} does not exist", absolute("/no/such/build"))
+    );
     let board = settings
         .set_firmware("kindle", std::path::Path::new("."))
         .unwrap_err();
@@ -48,7 +56,10 @@ fn refuses_what_it_does_not_know() {
     let board = settings.set("run.board", "kindle").unwrap_err();
     assert!(board.to_string().starts_with("kindle is not a board"));
     let missing = settings.set("emulator", "/no/such/dessen").unwrap_err();
-    assert_eq!(missing.to_string(), "/no/such/dessen does not exist");
+    assert_eq!(
+        missing.to_string(),
+        format!("{} does not exist", absolute("/no/such/dessen"))
+    );
 }
 
 #[test]
@@ -85,16 +96,17 @@ fn install_keeps_a_card_that_need_not_be_mounted() {
         [
             (
                 "install.to".to_string(),
-                "/Volumes/NOT-MOUNTED-HERE".to_string()
+                absolute("/Volumes/NOT-MOUNTED-HERE")
             ),
             ("install.home".to_string(), "true".to_string()),
             ("install.eject".to_string(), "false".to_string()),
         ]
     );
     let text = toml::to_string(&app).unwrap();
+    let card = toml::Value::String(absolute("/Volumes/NOT-MOUNTED-HERE"));
     assert_eq!(
         text,
-        "[install]\nto = \"/Volumes/NOT-MOUNTED-HERE\"\nhome = true\neject = false\n"
+        format!("[install]\nto = {card}\nhome = true\neject = false\n")
     );
     assert_eq!(toml::from_str::<Settings>(&text).unwrap(), app);
     let mut merged = Settings::default();
@@ -180,7 +192,7 @@ mod files {
         fs::write(
             &global,
             format!(
-                "run.board = \"x3\"\n[firmware]\nx3 = \"{}\"\nx4pro = \"/old/x4pro\"\n",
+                "run.board = \"x3\"\n[firmware]\nx3 = '{}'\nx4pro = \"/old/x4pro\"\n",
                 builds.join("x3").display()
             ),
         )

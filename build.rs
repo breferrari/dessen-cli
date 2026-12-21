@@ -22,12 +22,14 @@ use std::path::{Path, PathBuf};
 
 /// The runner's C++ sources, in dessen (Makefile: `RUNNER_SRC`, the binding,
 /// the desktop services and their image converter, `build/image.o`).
-const DESSEN_SOURCES: [&str; 5] = [
+const DESSEN_SOURCES: [&str; 6] = [
     "host/Session.cpp",
     "host/Png.cpp",
     "freeink/DessenFreeInk.cpp",
     "host/DesktopServices.cpp",
     "host/Image.cpp",
+    // The POSIX file calls DesktopServices.cpp makes; empty off Windows.
+    "host/WindowsFiles.cpp",
 ];
 
 /// What the sources read besides themselves: a change rebuilds.

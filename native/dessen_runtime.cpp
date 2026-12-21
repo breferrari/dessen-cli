@@ -82,8 +82,13 @@ dessen_session* dessen_open(const dessen_options* options) {
     config.psram = options->has_psram != 0;
     config.detail = true, config.snapshot = options->pictures != 0, config.echo = false;
     // The fixed world every run gets: the same zone on every machine.
+#ifdef _WIN32
+    _putenv_s("TZ", "UTC");
+    _tzset();
+#else
     setenv("TZ", "UTC", 1);
     tzset();
+#endif
     auto handle = std::make_unique<dessen_session>();
     handle->session = std::make_unique<dessen::Session>(config);
     handle->startCode = handle->session->start();

@@ -114,7 +114,8 @@ fn tarball(binary: &[u8]) -> Vec<u8> {
         .expect("gzipped")
 }
 
-/// A dsn that says it is `version`.
+/// A dsn that says it is `version`: a shell script, so the tests that run
+/// it are for macOS and Linux.
 fn program(version: &str) -> Vec<u8> {
     format!("#!/bin/sh\necho \"dsn {version} (dessen 1)\"\n").into_bytes()
 }
@@ -143,6 +144,7 @@ fn installed(name: &str) -> PathBuf {
     folder
 }
 
+#[cfg(unix)]
 fn files_in(folder: &std::path::Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(folder)
         .expect("listed")
@@ -193,6 +195,7 @@ fn reads_the_latest_release() {
     assert!(problem.to_string().contains("GH_TOKEN"), "{problem}");
 }
 
+#[cfg(unix)]
 #[test]
 fn puts_the_new_dsn_in_place() {
     let github = GitHub::start();
@@ -234,6 +237,7 @@ fn keeps_the_old_dsn_when_the_download_is_not_the_release() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn keeps_the_old_dsn_when_the_new_one_does_not_say_its_version() {
     let github = GitHub::start();

@@ -13,7 +13,12 @@ follows. Read both before your first change.
   needed.
 - **A C++17 compiler.** On macOS, Xcode or its command-line tools
   (`xcode-select --install`). On Linux, `build-essential` or your
-  distribution's equivalent.
+  distribution's equivalent. On Windows, Visual Studio or its Build Tools,
+  with the C++ workload.
+- **On Windows, an OpenSSL to link.** The default build compiles OpenSSL,
+  which there needs a full Perl (Strawberry Perl) and NASM. Without them,
+  point `OPENSSL_DIR` at an installed OpenSSL (its `include` and `lib`) and
+  build with `--no-default-features`: every `cargo` command below takes it.
 - **git**, and **Python 3** if you change dessen's call list.
 
 ## The checkouts

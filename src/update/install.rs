@@ -103,6 +103,10 @@ fn make_runnable(path: &Path) -> Result<()> {
 }
 
 #[cfg(not(unix))]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the same signature as on macOS and Linux, where it can fail"
+)]
 fn make_runnable(_path: &Path) -> Result<()> {
     Ok(())
 }

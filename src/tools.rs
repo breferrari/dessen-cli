@@ -71,11 +71,13 @@ fn located(path: &Path, source: Source) -> Located {
     }
 }
 
-/// A program on the PATH.
+/// A program on the PATH, by its name without an ending: Windows names it
+/// `name.exe`.
 pub fn on_path(name: &str) -> Option<PathBuf> {
+    let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
     let folders = std::env::var_os("PATH")?;
     std::env::split_paths(&folders)
-        .map(|folder| folder.join(name))
+        .map(|folder| folder.join(&file))
         .find(|path| path.is_file())
 }
 
